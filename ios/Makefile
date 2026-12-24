@@ -1,4 +1,4 @@
-TARGET := iphone:clang:16.5:15.0
+﻿TARGET := iphone:clang:latest:15.0
 ARCHS = arm64 arm64e
 INSTALL_TARGET_PROCESSES = FreeFire
 
@@ -12,3 +12,4 @@ Phantom_LDFLAGS = -Lvendor/dobby/lib -ldobby
 Phantom_INSTALL_PATH = /Library/TweakInject
 
 include $(THEOS_MAKE_PATH)/tweak.mk
+

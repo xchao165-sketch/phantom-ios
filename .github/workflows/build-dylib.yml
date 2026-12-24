@@ -1,8 +1,8 @@
 # Build Phantom.dylib on a macOS runner: no Mac on your desk required.
 #
-# Put this file at <repo>/.github/workflows/build-dylib.yml with `phantom/` at the repo
-# root (i.e. ios/, panel/, tools/ sit next to .github/). Push, then download the
-# Phantom.dylib artifact from the run and feed it to FLKsigner / Sideloadly.
+# Put this file at <repo>/.github/workflows/build-dylib.yml with `phantom/` contents at
+# the repo root (ios/, panel/, tools/ next to .github/). Push, then download the
+# Phantom.dylib artifact and feed it to ESIGN / Sideloadly.
 name: build-phantom-dylib
 
 on:
@@ -19,7 +19,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
 
@@ -28,7 +28,8 @@ jobs:
           set -euo pipefail
           export THEOS="$HOME/theos"
           git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
-          "$THEOS/bin/dm.pl" >/dev/null 2>&1 || true
+          git clone --depth 1 https://github.com/theos/sdks "$THEOS/sdks" || true
+          ls "$THEOS/sdks" | tail -5
           echo "THEOS=$THEOS" >> "$GITHUB_ENV"
           echo "PATH=$THEOS/bin:$PATH" >> "$GITHUB_ENV"
 
@@ -46,12 +47,17 @@ jobs:
           find . -name 'Phantom.dylib' -path '*obj*' -exec cp {} "$RUNNER_TEMP/Phantom.dylib" \;
 
       - name: Show what was built
+        if: always()
         run: |
-          file "$RUNNER_TEMP/Phantom.dylib"
-          ls -l "$RUNNER_TEMP/Phantom.dylib"
+          find .theos -name '*.dylib' -o -name '*.log' | head -20 || true
+          file "$RUNNER_TEMP/Phantom.dylib" || true
+          ls -l "$RUNNER_TEMP/Phantom.dylib" || true
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Phantom.dylib
-          path: ${{ runner.temp }}/Phantom.dylib
-          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/Phantom.dylib
+            .theos/**/*.log
+          if-no-files-found: warn
