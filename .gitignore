@@ -1,0 +1,10 @@
+﻿# never ship these
+tools/bin/
+panel/data/dev-secrets.json
+panel/data/db.json
+__pycache__/
+*.pyc
+dump.cs
+ph_target.json
+.theos/
+vendor/

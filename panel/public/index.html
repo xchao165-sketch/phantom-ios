@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHANTOM</title>
+<style>
+  :root{--bg:#07070a;--fg:#e8e8ef;--dim:#7b7b8c;--line:#1c1c26;--acc:#c8ff3d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;
+       display:flex;justify-content:center;padding:28px 16px 80px}
+  main{width:100%;max-width:520px}
+  h1{font-size:15px;letter-spacing:.32em;margin:0 0 2px;color:var(--acc)}
+  .sub{color:var(--dim);font-size:11px;letter-spacing:.18em;margin-bottom:26px}
+  .card{border:1px solid var(--line);padding:16px;margin-bottom:12px;background:#0b0b11}
+  label{display:block;font-size:10px;letter-spacing:.18em;color:var(--dim);margin-bottom:8px}
+  input[type=text]{width:100%;background:#05050a;border:1px solid var(--line);color:var(--fg);
+       padding:11px 12px;font:inherit;letter-spacing:.08em}
+  input[type=range]{width:100%;accent-color:var(--acc)}
+  button{background:var(--acc);color:#07070a;border:0;padding:11px 16px;font:inherit;font-weight:700;
+       letter-spacing:.14em;cursor:pointer;width:100%}
+  button.ghost{background:transparent;color:var(--dim);border:1px solid var(--line)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .val{color:var(--acc);font-variant-numeric:tabular-nums}
+  .hint{color:var(--dim);font-size:11px;margin-top:6px}
+  .off{opacity:.35;pointer-events:none}
+  .err{color:#ff5d5d;font-size:12px;margin-top:10px;min-height:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>PHANTOM</h1>
+  <div class="sub">LICENSE / CONFIG / CLIENT</div>
+
+  <section class="card" id="login">
+    <label>ACCESS KEY</label>
+    <input type="text" id="k" placeholder="PHNT-XXXX-XXXX-XXXX-X" spellcheck="false" autocomplete="off">
+    <div style="height:10px"></div>
+    <button id="unlock">UNLOCK</button>
+    <div class="err" id="loginerr"></div>
+  </section>
+
+  <section id="panel" class="off">
+    <section class="card">
+      <div class="row"><label style="margin:0">FREEZE</label><span class="val" id="freezeState">off</span></div>
+      <div style="height:10px"></div>
+      <button class="ghost" id="freezeBtn">ARM FREEZE</button>
+      <div class="hint" style="margin-top:14px">HOLD <b class="val" id="holdLbl">250</b> ms</div>
+      <input type="range" id="hold" min="0" max="2000" step="50" value="250">
+    </section>
+
+    <section class="card">
+      <div class="row"><label style="margin:0">SPEED</label><span class="val" id="speedState">off</span></div>
+      <div style="height:10px"></div>
+      <button class="ghost" id="speedBtn">TOGGLE</button>
+      <div class="hint" style="margin-top:14px">SCALE <b class="val" id="scaleLbl">x1.00</b></div>
+      <input type="range" id="scale" min="100" max="150" step="1" value="100">
+    </section>
+
+    <section class="card">
+      <div class="row"><label style="margin:0">GHOST</label><span class="val" id="ghostState">off</span></div>
+      <div style="height:10px"></div>
+      <button class="ghost" id="ghostBtn">TOGGLE</button>
+      <div class="hint" style="margin-top:14px">YAW OFFSET <b class="val" id="yawLbl">0</b>&deg;</div>
+      <input type="range" id="yaw" min="-180" max="180" step="1" value="0">
+      <div class="hint" style="margin-top:14px">HIDE SELF FROM ESP</div>
+      <input type="range" id="hide" min="0" max="1" step="1" value="0">
+    </section>
+
+    <section class="card">
+      <div class="row"><label style="margin:0">ESP</label><span class="val" id="espState">off</span></div>
+      <div style="height:10px"></div>
+      <button class="ghost" id="espBtn">TOGGLE</button>
+      <div class="hint" style="margin-top:14px">RANGE <b class="val" id="rangeLbl">300</b> m</div>
+      <input type="range" id="range" min="0" max="600" step="10" value="300">
+      <div class="hint" style="margin-top:12px">BOX</div>
+      <input type="range" id="box" min="0" max="1" step="1" value="1">
+      <div class="hint" style="margin-top:8px">SNAP LINE</div>
+      <input type="range" id="line" min="0" max="1" step="1" value="1">
+      <div class="hint" style="margin-top:8px">DISTANCE</div>
+      <input type="range" id="dist" min="0" max="1" step="1" value="1">
+    </section>
+
+    <section class="card">
+      <div class="row"><label style="margin:0">AIM</label><span class="val" id="aimState">off</span></div>
+      <div style="height:10px"></div>
+      <button class="ghost" id="aimBtn">TOGGLE</button>
+      <div class="hint" style="margin-top:14px">FOV <b class="val" id="fovLbl">220</b> px</div>
+      <input type="range" id="fov" min="20" max="800" step="10" value="220">
+      <div class="hint" style="margin-top:12px">SMOOTH <b class="val" id="smoothLbl">6</b></div>
+      <input type="range" id="smooth" min="1" max="20" step="1" value="6">
+      <div class="hint" style="margin-top:12px">BONE</div>
+      <input type="range" id="bone" min="0" max="2" step="1" value="0">
+      <div class="hint" style="margin-top:8px">SILENT (packet write)</div>
+      <input type="range" id="silent" min="0" max="1" step="1" value="0">
+    </section>
+
+    <button class="ghost" id="logout">LOCK</button>
+  </section>
+</main>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+let key = '', kh = '', secret = '', skew = 0, st = {};
+
+const enc = new TextEncoder();
+async function hmacHex(secretStr, msg) {
+  const ck = await crypto.subtle.importKey('raw', enc.encode(secretStr),
+      { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', ck, enc.encode(msg));
+  return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function devId() {
+  let d = localStorage.getItem('ph_dv');
+  if (!d || d.length < 8) {
+    d = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem('ph_dv', d);
+  }
+  return d;
+}
+const rndHex = (n) => [...crypto.getRandomValues(new Uint8Array(n))]
+  .map(b => b.toString(16).padStart(2, '0')).join('');
+
+async function auth(raw) {
+  const r = await fetch('/x/a', {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ k: raw.trim().toUpperCase(), d: devId() }),
+  });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.reason || j.error || 'invalid_key');
+  key = raw.trim().toUpperCase();
+  kh = j.key_hash; secret = j.sess_secret;
+  skew = (j.srv_ts || 0) - Math.floor(Date.now() / 1000);
+  st = Object.assign({}, j.state);
+  return j;
+}
+
+async function api(path, params = {}) {
+  const u = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null) u.set(k, String(v));
+  u.set('d', devId());
+  const ts = Math.floor(Date.now() / 1000) + skew;
+  const nonce = rndHex(12);
+  const sig = await hmacHex(secret, `${ts}|${nonce}|${path}|${kh}`);
+  const r = await fetch(`${path}?${u}`, {
+    credentials: 'same-origin',
+    headers: { 'X-FF-Ts': String(ts), 'X-FF-Nonce': nonce, 'X-FF-Sig': sig, 'X-FF-Key': key },
+  });
+  const j = await r.json();
+  if (!j.ok && (j.error === 'session_expired' || j.error === 'bad_sig')) {
+    await auth(key);               // session rotated: re-auth once, retry
+    return api(path, params);
+  }
+  if (!j.ok) throw new Error(j.error || 'api');
+  return j;
+}
+
+function paint() {
+  $('freezeState').textContent = st.mode === 'freeze' ? 'ARMED' : 'off';
+  $('speedState').textContent = st.speed_mode === 'on' ? 'on' : 'off';
+  $('ghostState').textContent = st.ghost_mode === 'on' ? 'on' : 'off';
+  $('espState').textContent = st.esp_mode === 'on' ? 'on' : 'off';
+  $('aimState').textContent = st.aim_mode === 'on' ? 'on' : 'off';
+  $('hold').value = st.hold_ms;
+  $('holdLbl').textContent = st.hold_ms;
+  $('scale').value = st.speed_scale;
+  $('scaleLbl').textContent = 'x' + (st.speed_scale / 100).toFixed(2);
+  $('yaw').value = st.ghost_yaw;
+  $('yawLbl').textContent = st.ghost_yaw;
+  $('hide').value = st.ghost_hide ? 1 : 0;
+  $('range').value = st.esp_range;
+  $('rangeLbl').textContent = st.esp_range;
+  $('box').value = st.esp_box ? 1 : 0;
+  $('line').value = st.esp_line ? 1 : 0;
+  $('dist').value = st.esp_dist ? 1 : 0;
+  $('fov').value = st.aim_fov;
+  $('fovLbl').textContent = st.aim_fov;
+  $('smooth').value = st.aim_smooth;
+  $('smoothLbl').textContent = st.aim_smooth;
+  $('bone').value = st.aim_bone;
+  $('silent').value = st.aim_silent ? 1 : 0;
+}
+const merge = (j) => { Object.assign(st, j); paint(); };
+
+$('unlock').onclick = async () => {
+  $('loginerr').textContent = '';
+  try {
+    await auth($('k').value);
+    localStorage.setItem('ph_key', key);
+    $('login').classList.add('off');
+    $('panel').classList.remove('off');
+    paint();
+  } catch (e) { $('loginerr').textContent = e.message; }
+};
+
+$('freezeBtn').onclick = async () => merge(await api('/x/f', { mode: st.mode === 'freeze' ? 'off' : 'freeze', armed: st.mode === 'freeze' ? 0 : 1 }));
+$('speedBtn').onclick = async () => merge(await api('/x/f', { speed_mode: st.speed_mode === 'on' ? 'off' : 'on' }));
+$('ghostBtn').onclick = async () => merge(await api('/x/f', { ghost_mode: st.ghost_mode === 'on' ? 'off' : 'on' }));
+$('espBtn').onclick = async () => merge(await api('/x/f', { esp_mode: st.esp_mode === 'on' ? 'off' : 'on' }));
+$('aimBtn').onclick = async () => merge(await api('/x/f', { aim_mode: st.aim_mode === 'on' ? 'off' : 'on' }));
+
+let t;
+const debounce = (fn) => { clearTimeout(t); t = setTimeout(fn, 220); };
+$('hold').oninput = () => { st.hold_ms = +$('hold').value; $('holdLbl').textContent = st.hold_ms;
+  debounce(async () => merge(await api('/x/f', { hold: st.hold_ms }))); };
+$('scale').oninput = () => { st.speed_scale = +$('scale').value; $('scaleLbl').textContent = 'x' + (st.speed_scale / 100).toFixed(2);
+  debounce(async () => merge(await api('/x/f', { speed_scale: st.speed_scale }))); };
+$('yaw').oninput = () => { st.ghost_yaw = +$('yaw').value; $('yawLbl').textContent = st.ghost_yaw;
+  debounce(async () => merge(await api('/x/f', { ghost_yaw: st.ghost_yaw }))); };
+$('hide').oninput = () => { st.ghost_hide = +$('hide').value;
+  debounce(async () => merge(await api('/x/f', { ghost_hide: st.ghost_hide }))); };
+$('range').oninput = () => { st.esp_range = +$('range').value; $('rangeLbl').textContent = st.esp_range;
+  debounce(async () => merge(await api('/x/f', { esp_range: st.esp_range }))); };
+$('box').oninput = () => { st.esp_box = +$('box').value; debounce(async () => merge(await api('/x/f', { esp_box: st.esp_box }))); };
+$('line').oninput = () => { st.esp_line = +$('line').value; debounce(async () => merge(await api('/x/f', { esp_line: st.esp_line }))); };
+$('dist').oninput = () => { st.esp_dist = +$('dist').value; debounce(async () => merge(await api('/x/f', { esp_dist: st.esp_dist }))); };
+$('fov').oninput = () => { st.aim_fov = +$('fov').value; $('fovLbl').textContent = st.aim_fov;
+  debounce(async () => merge(await api('/x/f', { aim_fov: st.aim_fov }))); };
+$('smooth').oninput = () => { st.aim_smooth = +$('smooth').value; $('smoothLbl').textContent = st.aim_smooth;
+  debounce(async () => merge(await api('/x/f', { aim_smooth: st.aim_smooth }))); };
+$('bone').oninput = () => { st.aim_bone = +$('bone').value; debounce(async () => merge(await api('/x/f', { aim_bone: st.aim_bone }))); };
+$('silent').oninput = () => { st.aim_silent = +$('silent').value; debounce(async () => merge(await api('/x/f', { aim_silent: st.aim_silent }))); };
+
+$('logout').onclick = async () => {
+  await api('/x/l').catch(() => {});
+  localStorage.removeItem('ph_key');
+  secret = ''; kh = '';
+  $('panel').classList.add('off');
+  $('login').classList.remove('off');
+};
+
+// auto-resume
+(async () => {
+  const saved = localStorage.getItem('ph_key');
+  if (!saved) return;
+  try {
+    await auth(saved);
+    $('login').classList.add('off');
+    $('panel').classList.remove('off');
+    paint();
+    setInterval(async () => { try { merge(await api('/x/s')); } catch {} }, 5000);
+  } catch {}
+})();
+</script>
+</body>
+</html>

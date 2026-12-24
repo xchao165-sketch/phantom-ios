@@ -1,0 +1,5 @@
+{
+  "_comment": "Per-build wire layout. Values below are placeholders: derive them with frida_find_fields.js and paste the report() output here.",
+  "ghost": { "opcode": 42, "yaw_off": 5, "hide_off": 9 },
+  "silent": { "opcode": 49, "yaw_off": 6, "pitch_off": 10, "radians": 0 }
+}

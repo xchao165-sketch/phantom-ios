@@ -1,0 +1,57 @@
+# Build Phantom.dylib on a macOS runner: no Mac on your desk required.
+#
+# Put this file at <repo>/.github/workflows/build-dylib.yml with `phantom/` at the repo
+# root (i.e. ios/, panel/, tools/ sit next to .github/). Push, then download the
+# Phantom.dylib artifact from the run and feed it to FLKsigner / Sideloadly.
+name: build-phantom-dylib
+
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/build-dylib.yml'
+  workflow_dispatch:
+    inputs:
+      panel_url:
+        description: 'Panel URL compiled into the dylib'
+        required: false
+        default: 'http://127.0.0.1:8080'
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          set -euo pipefail
+          export THEOS="$HOME/theos"
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
+          "$THEOS/bin/dm.pl" >/dev/null 2>&1 || true
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+          echo "PATH=$THEOS/bin:$PATH" >> "$GITHUB_ENV"
+
+      - name: Build Dobby (static) + ios-cmake
+        working-directory: ios
+        run: ./build.sh deps
+
+      - name: Build Phantom.dylib
+        working-directory: ios
+        env:
+          PHANTOM_PANEL_URL: ${{ inputs.panel_url || 'http://127.0.0.1:8080' }}
+        run: |
+          set -euo pipefail
+          ./build.sh lib
+          find . -name 'Phantom.dylib' -path '*obj*' -exec cp {} "$RUNNER_TEMP/Phantom.dylib" \;
+
+      - name: Show what was built
+        run: |
+          file "$RUNNER_TEMP/Phantom.dylib"
+          ls -l "$RUNNER_TEMP/Phantom.dylib"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Phantom.dylib
+          path: ${{ runner.temp }}/Phantom.dylib
+          if-no-files-found: error
